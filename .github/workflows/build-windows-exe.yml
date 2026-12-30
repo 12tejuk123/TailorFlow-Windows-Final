@@ -1,0 +1,41 @@
+name: Build TailorFlow Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PyInstaller & pywebview
+        run: pip install pyinstaller pywebview
+
+      - name: Build TailorFlow.exe
+        run: pyinstaller --noconfirm --onefile --windowed --name TailorFlow --add-data "static;static" desktop_app.py
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build Windows Setup Installer (TailorFlow-Setup.exe)
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+
+      - name: Upload Windows Installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: TailorFlow-Windows-Setup
+          path: Output/TailorFlow-Setup.exe
+
+      - name: Upload Portable EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: TailorFlow-Portable-EXE
+          path: dist/TailorFlow.exe

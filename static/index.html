@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TailorFlow — Local Tailor Inventory & Shop Software</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --surface: #ffffff;
+    --sidebar: #16222f;
+    --sidebar-hover: #223347;
+    --sidebar-active: #2a415a;
+    --text: #1c2430;
+    --muted: #5d6a7a;
+    --border: #e4dfd5;
+    --primary: #1f5f6b;
+    --primary-dark: #164852;
+    --accent: #c88a2b;
+    --danger: #b9382c;
+    --ok: #1f7a4d;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(22, 34, 47, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+  aside {
+    width: 244px;
+    background: var(--sidebar);
+    color: #eaf0f6;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 12px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 12px;
+  }
+  .brand-badge {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #16222f;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+  }
+  .brand h1 { font-size: 16px; margin: 0; letter-spacing: 0.2px; }
+  .brand span { font-size: 11px; color: #9db0c4; display: block; }
+  nav button {
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: #d6e0ea;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  nav button:hover { background: var(--sidebar-hover); }
+  nav button.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+  .nav-pill {
+    background: var(--accent);
+    color: #16222f;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+  .sidebar-footer {
+    margin-top: auto;
+    font-size: 12px;
+    color: #9db0c4;
+    padding: 10px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .dot-online {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: #36c97f; margin-right: 6px;
+  }
+  main {
+    flex: 1;
+    padding: 24px 28px;
+    max-width: 1260px;
+    width: 100%;
+    overflow-x: hidden;
+  }
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .page-header h2 { margin: 0; font-size: 22px; }
+  .page-header p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+  }
+  .grid-kpi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi .val { font-size: 26px; font-weight: 700; margin-top: 6px; color: var(--text); }
+  .kpi.warn .val { color: var(--danger); }
+  .kpi.ok .val { color: var(--ok); }
+  .stage-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+  .stage-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    background: #faf9f6;
+  }
+  .stage-box .num { font-size: 22px; font-weight: 700; color: var(--primary); }
+  .stage-box .st { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .row-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+  .row-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    padding: 10px 8px;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #efebe2;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: 0; }
+  .right { text-align: right; }
+  .btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #16222f; }
+  .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-outline:hover { background: #f6f4ef; }
+  .btn-danger { background: #fdecea; color: var(--danger); border-color: #f4c7c3; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: #eef2f5;
+    color: #2f4156;
+  }
+  .badge.Ready, .badge.sent, .badge.ok { background: #e3f5ec; color: #1a6840; }
+  .badge.Delivered { background: #e6eff8; color: #1d4e89; }
+  .badge.Stitch, .badge.Cut, .badge.Iron { background: #fef4e0; color: #8c5c0d; }
+  .badge.pending { background: #fff4df; color: #9a6409; }
+  .badge.failed { background: #fdecea; color: #a1291f; }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #d5cfc3;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid rgba(31,95,107,0.22); border-color: var(--primary); }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  .field { margin-bottom: 12px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .toolbar input { max-width: 280px; }
+  .tab-view { display: none; }
+  .tab-view.active { display: block; }
+  .scan-box {
+    background: #16222f;
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .scan-box input { flex: 1; min-width: 220px; font-size: 15px; font-family: monospace; }
+  .label-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .garment-tag {
+    border: 1.5px dashed #99a3ad;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    background: #fff;
+    page-break-inside: avoid;
+  }
+  .garment-tag .t-shop { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+  .garment-tag .t-name { font-size: 13px; font-weight: 700; margin: 2px 0; }
+  .garment-tag .t-meta { font-size: 11px; color: var(--muted); }
+  .garment-tag svg { max-width: 100%; height: 42px; margin: 4px 0 2px; }
+  .garment-tag .t-code { font-family: monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,34,0.52);
+    display: none; place-items: center; z-index: 50; padding: 18px;
+  }
+  .modal-backdrop.open { display: grid; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 780px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 22px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.28);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-head h3 { margin: 0; font-size: 18px; }
+  .meas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .invoice-paper {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 24px;
+    border-radius: 10px;
+  }
+  .inv-top { display: flex; justify-content: space-between; border-bottom: 2px solid var(--text); padding-bottom: 12px; margin-bottom: 14px; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: #16222f; color: #fff;
+    padding: 11px 16px; border-radius: 9px;
+    font-size: 13.5px; box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    display: none; z-index: 99;
+  }
+  .toast.show { display: block; }
+  .empty { text-align: center; padding: 28px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 900px) {
+    body { flex-direction: column; }
+    aside { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .brand { border-bottom: 0; margin-bottom: 0; padding-bottom: 6px; }
+    nav { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+    nav button { width: auto; }
+    .sidebar-footer { display: none; }
+    .row-2, .row-equal, .stage-bar { grid-template-columns: 1fr 1fr; }
+    main { padding: 16px; }
+  }
+  @media print {
+    aside, .no-print, .scan-box, .toast { display: none !important; }
+    main { padding: 0; max-width: none; }
+    body { background: #fff; }
+    .card { border: 0; box-shadow: none; padding: 0; }
+    .modal-backdrop { position: static; background: #fff; padding: 0; }
+    .modal { box-shadow: none; max-height: none; max-width: none; padding: 0; }
+    .label-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  }
+
+  #trialBanner {
+    display: none;
+    background: #fef4e0;
+    color: #7c4d06;
+    border: 1px solid #f0cf8b;
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #trialLockScreen {
+    position: fixed;
+    inset: 0;
+    background: #16222f;
+    color: #fff;
+    display: none;
+    place-items: center;
+    z-index: 9999;
+    padding: 20px;
+  }
+  #trialLockScreen.open { display: grid; }
+  .lock-card {
+    background: #fff;
+    color: #1c2430;
+    max-width: 400px;
+    width: 100%;
+    border-radius: 16px;
+    padding: 26px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+
+</style>
+</head>
+<body>
+  <aside class="no-print">
+    <div class="brand">
+      <div class="brand-badge">TF</div>
+      <div>
+        <h1>TailorFlow</h1>
+        <span>Local SQLite Shop Suite</span>
+      </div>
+    </div>
+    <nav id="nav">
+      <button data-tab="dashboard" class="active">Short Summary</button>
+      <button data-tab="customers">Customers & Sizes</button>
+      <button data-tab="orders">Orders & Details</button>
+      <button data-tab="barcodes">Barcodes & Tags</button>
+      <button data-tab="invoices">Invoices</button>
+      <button data-tab="feedback">Feedback</button>
+      <button data-tab="agents">WhatsApp & Voice <span class="nav-pill" id="queuePill">0</span></button>
+      <button data-tab="settings">Settings & Backup</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="sidebarOfflineStatus"><span class="dot-online"></span>100% Offline · Local DB</div>
+      <div id="sidebarShop" style="margin-top:4px;color:#fff;font-weight:600;"></div>
+      <div id="sidebarLanUrl" style="margin-top:4px;font-size:11px;color:#9db0c4;font-family:monospace;word-break:break-all;"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div id="trialBanner" class="no-print"><span id="trialBannerText"></span><button class="btn btn-outline btn-sm" onclick="openUnlockDialog()">AMC Passkey</button></div>
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-view active">
+      <div class="page-header">
+        <div>
+          <h2>Short Summary</h2>
+          <p id="todaySubtitle">Daily snapshot stored locally on this computer</p>
+        </div>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="openNewOrderModal()">+ New Order</button>
+        </div>
+      </div>
+      <div class="grid-kpi" id="kpiGrid"></div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:10px;font-size:14px;">Garment Stage Pipeline</div>
+        <div class="stage-bar" id="stageBar"></div>
+      </div>
+      <div class="row-2">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:14px;">Upcoming & Urgent Orders</strong>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('orders')">View All</button>
+          </div>
+          <div id="urgentOrdersBox"></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:14px;">Recent Customer Feedback</strong>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('feedback')">View All</button>
+          </div>
+          <div id="recentFeedbackBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMERS & MEASUREMENTS -->
+    <section id="tab-customers" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h2>Customers & Body Measurements</h2>
+          <p>Store customer profiles, garment measurement templates, inch/cm history, and style notes</p>
+        </div>
+        <button class="btn btn-primary" onclick="openCustomerModal()">+ Add Customer</button>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="custSearch" placeholder="Search by Customer ID (CUST-0001), name, or phone..." oninput="loadCustomers()" />
+        </div>
+        <div id="customersTable"></div>
+      </div>
+    </section>
+
+    <!-- ORDERS & DETAILS -->
+    <section id="tab-orders" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h2>Orders & Fabric Details</h2>
+          <p>Track garments, fabric details, trial dates, advance payments, and delivery status</p>
+        </div>
+        <button class="btn btn-primary" onclick="openNewOrderModal()">+ New Order</button>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input id="orderSearch" placeholder="Search order no, customer, phone..." oninput="loadOrders()" />
+          <select id="orderStatusFilter" style="max-width:180px;" onchange="loadOrders()">
+            <option value="">All Statuses</option>
+            <option>Received</option><option>Cut</option><option>Stitch</option><option>Iron</option><option>Ready</option><option>Delivered</option>
+          </select>
+        </div>
+        <div id="ordersTable"></div>
+      </div>
+    </section>
+
+    <!-- BARCODES & TAGS -->
+    <section id="tab-barcodes" class="tab-view">
+      <div class="page-header no-print">
+        <div>
+          <h2>Tags, Labels & Barcodes</h2>
+          <p>Scan cloth barcodes with any USB scanner to update stage, or print thermal garment tags</p>
+        </div>
+        <button class="btn btn-accent" onclick="window.print()">Print Labels</button>
+      </div>
+      <div class="scan-box no-print">
+        <strong style="white-space:nowrap;">Quick Scan:</strong>
+        <input id="scanInput" placeholder="Scan USB barcode or type e.g. TF-2612-0001-1 and press Enter" onkeydown="if(event.key==='Enter') handleScan()" />
+        <select id="scanTargetStage" style="max-width:170px;">
+          <option value="">Auto Next Stage</option>
+          <option>Received</option><option>Cut</option><option>Stitch</option><option>Iron</option><option>Ready</option><option>Delivered</option>
+        </select>
+        <button class="btn btn-accent" onclick="handleScan()">Update Stage</button>
+      </div>
+      <div class="card no-print" style="padding:12px 16px;">
+        <div class="toolbar" style="margin-bottom:0;">
+          <input id="pieceSearch" placeholder="Filter by barcode, order, or customer..." oninput="loadPieces()" />
+          <select id="pieceStageFilter" style="max-width:170px;" onchange="loadPieces()">
+            <option value="">All Stages</option>
+            <option>Received</option><option>Cut</option><option>Stitch</option><option>Iron</option><option>Ready</option><option>Delivered</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="label-grid" id="labelGrid"></div>
+      </div>
+    </section>
+
+    <!-- INVOICES -->
+    <section id="tab-invoices" class="tab-view">
+      <div class="page-header no-print">
+        <div>
+          <h2>Invoices & Payments</h2>
+          <p>Generate GST or non-GST receipts, record Cash/UPI payments, and print PDFs</p>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="card no-print">
+          <div style="font-weight:700;margin-bottom:8px;">Select Order</div>
+          <div id="invoiceOrderList"></div>
+        </div>
+        <div class="card">
+          <div id="invoicePreview"><div class="empty">Select an order on the left to view and print its invoice.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEEDBACK -->
+    <section id="tab-feedback" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h2>Customer Feedback & Fit Details</h2>
+          <p>Record fitting quality, alteration notes, and post-delivery star ratings</p>
+        </div>
+        <button class="btn btn-primary" onclick="openFeedbackModal()">+ Add Feedback</button>
+      </div>
+      <div class="card" id="feedbackList"></div>
+    </section>
+
+    <!-- WHATSAPP & VOICE CALLING AGENT -->
+    <section id="tab-agents" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h2>WhatsApp Agent & Human-Voice Caller</h2>
+          <p>Offline-safe notification queue. Send via Meta WhatsApp API, one-click wa.me link, or trigger natural voice calls</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="openEnqueueModal()">+ Compose Notice</button>
+          <button class="btn btn-primary" onclick="processQueue()">Process Pending Queue</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:10px;">Notification Queue (WhatsApp + Voice Calls)</div>
+        <div id="queueTable"></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:10px;">Voice Call Logs</div>
+        <div id="callLogsTable"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS & BACKUP -->
+    <section id="tab-settings" class="tab-view">
+      <div class="page-header">
+        <div>
+          <h2>Settings & Local Data Backup</h2>
+          <p>All data stays in <code>data/tailorflow.db</code> on this computer</p>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+      </div>
+      <div class="row-equal">
+        <div class="card">
+          <strong style="display:block;margin-bottom:12px;">Shop Profile & Billing</strong>
+          <div class="row-equal">
+            <div class="field"><label>Shop ID (Locks Android &amp; Windows)</label><input id="s_shop_id" placeholder="e.g. SHOP-1024" style="font-family:monospace;font-weight:700;text-transform:uppercase;" /></div>
+            <div class="field"><label>Shop Name</label><input id="s_shop_name" /></div>
+          </div>
+          <div class="row-equal">
+            <div class="field"><label>Phone</label><input id="s_shop_phone" /></div>
+            <div class="field"><label>Currency</label><input id="s_currency" /></div>
+          </div>
+          <div class="field"><label>Address</label><input id="s_shop_address" /></div>
+          <div class="field"><label>Shop Hours (for WhatsApp auto-reply)</label><input id="s_shop_hours" /></div>
+          <div class="row-equal">
+            <div class="field"><label>GSTIN (optional)</label><input id="s_gstin" /></div>
+            <div class="field"><label>Default GST %</label><input id="s_gst_rate" type="number" step="0.5" /></div>
+          </div>
+          <div class="row-equal">
+            <div class="field"><label>Enable GST on New Orders</label><select id="s_gst_enabled"><option value="0">No (Non-GST)</option><option value="1">Yes (GST)</option></select></div>
+            <div class="field"><label>Default Call/WA Language</label><select id="s_default_language"><option value="en-IN">English (India)</option><option value="mr-IN">Marathi (मराठी)</option><option value="hi-IN">Hindi (हिन्दी)</option></select></div>
+          </div>
+          <div class="row-equal">
+            <div class="field"><label>Offline Mode (100% Local Only)</label><select id="s_offline_mode"><option value="1">ON — Block all internet calls</option><option value="0">OFF — Allow API calls when online</option></select></div>
+            <div class="field"><label>Auto-queue notice on Ready</label><select id="s_auto_queue_on_ready"><option value="1">Enabled</option><option value="0">Disabled</option></select></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <strong style="display:block;margin-bottom:10px;">WhatsApp Business Cloud API (Optional)</strong>
+            <div class="field"><label>Status</label><select id="s_wa_enabled"><option value="0">Disabled (Use wa.me links)</option><option value="1">Enabled (Meta Cloud API)</option></select></div>
+            <div class="field"><label>Phone Number ID</label><input id="s_wa_phone_number_id" placeholder="e.g. 123456789012345" /></div>
+            <div class="field"><label>Access Token</label><input id="s_wa_access_token" type="password" placeholder="Paste Meta permanent token" /></div>
+            <div class="field"><label>Webhook Verify Token</label><input id="s_wa_verify_token" /></div>
+          </div>
+          <div class="card">
+            <strong style="display:block;margin-bottom:10px;">Human-Voice Calling Agent (Optional)</strong>
+            <div class="field"><label>Status</label><select id="s_voice_enabled"><option value="0">Disabled (Offline Preview Only)</option><option value="1">Enabled (Webhook Relay)</option></select></div>
+            <div class="field"><label>Voice Webhook URL (Exotel / Bolna / Vapi relay)</label><input id="s_voice_webhook_url" placeholder="https://your-relay.example.com/call" /></div>
+            <div class="row-equal">
+              <div class="field"><label>TTS Provider</label><select id="s_tts_provider"><option value="sarvam">Sarvam AI (MR/HI/EN)</option><option value="elevenlabs">ElevenLabs</option></select></div>
+              <div class="field"><label>TTS Voice Name</label><input id="s_tts_voice" placeholder="meera" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      
+          <div class="card" style="background:#faf9f6;border:1.5px solid #1f5f6b;margin-top:10px;">
+            <strong style="display:block;margin-bottom:6px;color:var(--primary);">2. Device Sync Passkey (PC &harr; Phone)</strong>
+            <div class="field"><label>Device Sync Passkey (Same on both PC &amp; Phone)</label><input id="s_sync_passkey" placeholder="e.g. SYNC-7788-9900" style="font-family:monospace;font-weight:700;text-transform:uppercase;" /></div>
+            <div class="field"><label>Cloud Sync URL (Optional — Firebase RTDB URL for different Wi-Fi/4G)</label><input id="s_cloud_sync_url" placeholder="https://your-project-default-rtdb.firebaseio.com" style="font-family:monospace;" /></div>
+            <div class="field"><label>Cloud Secret / Auth Key (Optional)</label><input id="s_cloud_api_key" type="password" placeholder="Optional auth token" /></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="winCloudPush()">Push Data to Sync Key</button>
+              <button class="btn btn-outline btn-sm" onclick="winCloudPull()">Pull Data from Sync Key</button>
+            </div>
+          </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <strong>Local SQLite Backups & Exports</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="createBackup()">Create Backup Now</button>
+            <button class="btn btn-outline btn-sm" onclick="loadDemoData()">Load Demo Data</button>
+            <a class="btn btn-outline btn-sm" href="/api/sync/export" style="text-decoration:none;">Export Shop JSON</a>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('importJsonFile').click()">Import Shop JSON</button>
+            <input id="importJsonFile" type="file" accept=".json" style="display:none;" onchange="importWindowsJson(this)" />
+            <a class="btn btn-outline btn-sm" href="/api/backup/download" style="text-decoration:none;">Download .db</a>
+            <a class="btn btn-outline btn-sm" href="/api/export/csv?type=customers" style="text-decoration:none;">Export Customers CSV</a>
+            <a class="btn btn-outline btn-sm" href="/api/export/csv?type=orders" style="text-decoration:none;">Export Orders CSV</a>
+          </div>
+        </div>
+        <div id="backupsList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL CONTAINER -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalContent"></div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+<script>
+// Minimal Pure-JS Code 128B SVG Barcode Generator (works 100% offline, scannable)
+const CODE128_PATTERNS = [
+  "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+  "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+  "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+  "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+  "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+  "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+  "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+  "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+  "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+  "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+  "114131","311141","411131","211412","211214","211232","2331112"
+];
+
+function barcodeSVG(text) {
+  const codes = [104]; // Start Code B
+  let checksum = 104;
+  for (let i = 0; i < text.length; i++) {
+    let v = text.charCodeAt(i) - 32;
+    if (v < 0 || v > 94) v = 0;
+    codes.push(v);
+    checksum += v * (i + 1);
+  }
+  codes.push(checksum % 103);
+  codes.push(106); // Stop
+  let x = 8;
+  const rects = [];
+  for (const c of codes) {
+    const pat = CODE128_PATTERNS[c];
+    for (let j = 0; j < pat.length; j++) {
+      const w = parseInt(pat[j], 10);
+      if (j % 2 === 0) rects.push(`<rect x="${x}" y="0" width="${w}" height="40" fill="#111"/>`);
+      x += w;
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x + 8} 40" preserveAspectRatio="none">${rects.join("")}</svg>`;
+}
+
+let APP_SETTINGS = {};
+let TEMPLATES = {};
+let STAGES = ["Received","Cut","Stitch","Iron","Ready","Delivered"];
+let CUSTOMERS_CACHE = [];
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function cur() { return APP_SETTINGS.currency || "₹"; }
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.remove("show"), 3200);
+}
+async function api(url, opts = {}) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json" },
+    ...opts
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+function openModal(html) {
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.remove("open");
+}
+function switchTab(name) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === "tab-" + name));
+  if (name === "dashboard") loadDashboard();
+  if (name === "customers") loadCustomers();
+  if (name === "orders") loadOrders();
+  if (name === "barcodes") { loadPieces(); setTimeout(() => document.getElementById("scanInput")?.focus(), 80); }
+  if (name === "invoices") loadInvoicesList();
+  if (name === "feedback") loadFeedback();
+  if (name === "agents") loadQueue();
+  if (name === "settings") loadSettings();
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+function telLink(phone) {
+  let d = String(phone || "").replace(/[^\d+]/g, "");
+  if (d.length === 10 && !d.startsWith("+")) d = "+91" + d;
+  return `tel:${d}`;
+}
+function waLink(phone, text) {
+  let d = String(phone || "").replace(/\D/g, "");
+  if (d.length === 10) d = "91" + d;
+  return `https://wa.me/${d}?text=${encodeURIComponent(text)}`;
+}
+function speakPreview(text, lang) {
+  if (!("speechSynthesis" in window)) return toast("Browser speech preview is not supported here.");
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang || "en-IN";
+  u.rate = 0.96;
+  window.speechSynthesis.speak(u);
+  toast("Playing voice preview (" + u.lang + ")...");
+}
+
+
+let LICENSE_STATUS = { device_id: "TF-0000-0000" };
+async function checkWinLicense() {
+  try {
+    const st = await api("/api/license/status");
+    LICENSE_STATUS = st;
+    const banner = document.getElementById("trialBanner");
+    const lock = document.getElementById("trialLockScreen");
+    if (st.expired) {
+      const dEl = document.getElementById("lockDeviceId");
+      if (dEl) dEl.textContent = st.device_id;
+      if (lock) lock.classList.add("open");
+      return;
+    }
+    if (lock) lock.classList.remove("open");
+    if (banner) {
+      banner.style.display = "flex";
+      document.getElementById("trialBannerText").textContent =
+        st.mode === "amc"
+          ? `AMC Year ${st.amcYear} Active: ${st.days} day(s) left · ID: ${st.device_id}`
+          : `Trial Mode: ${st.days} day(s) ${st.hours} hr(s) left · ID: ${st.device_id}`;
+    }
+  } catch (e) {}
+}
+function copyWinDeviceId() {
+  const id = LICENSE_STATUS.device_id || "";
+  navigator.clipboard?.writeText(id).catch(()=>{});
+  toast("Device ID copied: " + id);
+}
+function openUnlockDialog() {
+  openModal(`
+    <div class="modal-head"><h3>1. AMC Passkey (365 Days)</h3><button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button></div>
+    <p style="font-size:13px;color:var(--muted);margin-top:0;">Send your PC Device ID below to get a unique 365-day AMC passkey for this computer.</p>
+    <div style="background:#f6f4ef;border:1px solid #e4dfd5;border-radius:9px;padding:10px;margin-bottom:12px;text-align:center;">
+      <div style="font-size:11px;color:#5d6a7a;font-weight:600;">PC DEVICE ID (AMC YEAR ${LICENSE_STATUS.nextYear || 1})</div>
+      <div style="font-family:monospace;font-size:16px;font-weight:800;color:#1f5f6b;margin:4px 0;">${esc(LICENSE_STATUS.device_id)}</div>
+      <button class="btn btn-outline btn-sm" onclick="copyWinDeviceId()">Copy Device ID</button>
+    </div>
+    <div class="field"><label>Unique Passkey</label><input id="modalUnlockInput" placeholder="KEY-XXXX-XXXX" style="font-family:monospace;font-weight:700;text-align:center;" /></div>
+    <button class="btn btn-primary" onclick="tryWinUnlock(true)">Activate Now</button>
+  `);
+}
+async function tryWinUnlock(fromModal) {
+  const input = document.getElementById(fromModal ? "modalUnlockInput" : "unlockCodeInput");
+  const code = (input ? input.value : "").trim();
+  if (!code) return toast("Enter passkey");
+  const res = await api("/api/license/activate", { method: "POST", body: JSON.stringify({ code }) });
+  if (res.ok) {
+    closeModal();
+    toast("AMC Activated for 365 days!");
+    checkWinLicense();
+  } else {
+    const err = document.getElementById("unlockError");
+    if (err) err.textContent = res.error || "Invalid passkey.";
+    toast(res.error || "Invalid passkey");
+  }
+}
+
+
+async function winCloudPush() {
+  await saveSettings();
+  const res = await api("/api/sync/cloud-push", { method: "POST" });
+  toast(res.ok ? "Synced to Cloud using your Device Sync Passkey!" : (res.error || "Push failed"));
+}
+async function winCloudPull() {
+  await saveSettings();
+  const res = await api("/api/sync/cloud-pull", { method: "POST" });
+  if (!res.ok) return toast(res.error || "Pull failed");
+  const imp = await api("/api/sync/import", { method: "POST", body: JSON.stringify(res.data) });
+  toast(imp.ok ? "Pulled latest data from Device Sync Passkey!" : (imp.error || "Import failed"));
+  if (imp.ok) { await init(); loadSettings(); }
+}
+
+async function init() {
+  const [tpl, st] = await Promise.all([api("/api/templates"), api("/api/settings")]);
+  TEMPLATES = tpl.templates;
+  STAGES = tpl.stages;
+  APP_SETTINGS = st.settings;
+  document.getElementById("sidebarShop").textContent = APP_SETTINGS.shop_name;
+  const offEl = document.getElementById("sidebarOfflineStatus");
+  if (offEl) offEl.innerHTML = APP_SETTINGS.offline_mode === "1" ? '<span class="dot-online"></span>100% Offline · Local DB' : '<span class="dot-online" style="background:#f0b429;"></span>Local DB + API Enabled';
+  document.getElementById("todaySubtitle").textContent = new Date().toLocaleDateString("en-IN", { weekday:"long", year:"numeric", month:"short", day:"numeric" }) + " · Stored locally on this computer";
+  loadDashboard();
+  checkWinLicense();
+  api("/api/network/info").then(n => {
+    const el = document.getElementById("sidebarLanUrl");
+    if (el && n.url) el.textContent = "Phone URL: " + n.url;
+  }).catch(()=>{});
+}
+
+async function loadDashboard() {
+  const d = await api("/api/dashboard");
+  const s = d.summary;
+  document.getElementById("queuePill").textContent = s.pending_queue;
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi"><div class="label">Due Today</div><div class="val">${s.due_today}</div></div>
+    <div class="kpi ${s.overdue>0?'warn':''}"><div class="label">Overdue</div><div class="val">${s.overdue}</div></div>
+    <div class="kpi"><div class="label">Trials Today</div><div class="val">${s.trials_today}</div></div>
+    <div class="kpi ok"><div class="label">Collected Today</div><div class="val">${cur()}${s.collected_today.toLocaleString()}</div></div>
+    <div class="kpi"><div class="label">Pending Balance</div><div class="val">${cur()}${s.pending_balance.toLocaleString()}</div></div>
+    <div class="kpi"><div class="label">Avg Rating</div><div class="val">${s.avg_rating || "—"} ${s.feedback_count ? "★" : ""}</div></div>
+  `;
+  document.getElementById("stageBar").innerHTML = STAGES.map(st => `
+    <div class="stage-box"><div class="num">${d.stage_counts[st] || 0}</div><div class="st">${st}</div></div>
+  `).join("");
+  document.getElementById("urgentOrdersBox").innerHTML = d.urgent_orders.length ? `
+    <table><thead><tr><th>Order</th><th>Customer</th><th>Due</th><th>Status</th><th class="right">Balance</th></tr></thead>
+    <tbody>${d.urgent_orders.map(o => `
+      <tr style="cursor:pointer" onclick="openOrderDetail(${o.id})">
+        <td><strong>${esc(o.order_no)}</strong></td>
+        <td>${esc(o.customer_name)}</td>
+        <td>${esc(o.due_date || "—")}</td>
+        <td><span class="badge ${o.status}">${esc(o.status)}</span></td>
+        <td class="right">${cur()}${Math.max(0, o.total_amount - o.paid_total).toFixed(0)}</td>
+      </tr>`).join("")}</tbody></table>
+  ` : `<div class="empty">No active orders yet. Click <strong>+ New Order</strong> or <strong>Load Demo Data</strong>.</div>`;
+
+  document.getElementById("recentFeedbackBox").innerHTML = d.recent_feedback.length ? d.recent_feedback.map(f => `
+    <div style="padding:8px 0;border-bottom:1px solid #efebe2;">
+      <div style="display:flex;justify-content:space-between;">
+        <strong>${esc(f.customer_name)}</strong>
+        <span style="color:var(--accent);">${"★".repeat(f.rating)}${"☆".repeat(5-f.rating)}</span>
+      </div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${esc(f.order_no)} · ${esc(f.fit_status)}</div>
+      <div style="font-size:13px;margin-top:3px;">${esc(f.comment)}</div>
+    </div>`).join("") : `<div class="empty">No customer feedback recorded yet.</div>`;
+}
+
+async function loadDemoData() {
+  const res = await api("/api/demo/seed", { method: "POST" });
+  if (!res.ok) return toast(res.error);
+  toast("Demo tailor shop records loaded!");
+  loadDashboard();
+  checkWinLicense();
+  api("/api/network/info").then(n => {
+    const el = document.getElementById("sidebarLanUrl");
+    if (el && n.url) el.textContent = "Phone URL: " + n.url;
+  }).catch(()=>{});
+}
+
+// CUSTOMERS & MEASUREMENTS
+async function loadCustomers() {
+  const q = document.getElementById("custSearch").value;
+  const d = await api("/api/customers?q=" + encodeURIComponent(q));
+  CUSTOMERS_CACHE = d.customers;
+  document.getElementById("customersTable").innerHTML = d.customers.length ? `
+    <table><thead><tr><th>Customer ID</th><th>Name</th><th>Phone</th><th>Lang</th><th>Orders</th><th>Sizes</th><th class="right">Actions</th></tr></thead>
+    <tbody>${d.customers.map(c => `
+      <tr>
+        <td style="font-family:monospace;font-weight:700;color:var(--primary);">${esc(c.customer_code || ("CUST-" + String(c.id).padStart(4,"0")))}</td>
+        <td><strong>${esc(c.name)}</strong><div style="font-size:12px;color:var(--muted);">${esc(c.address || "")}</div></td>
+        <td>${esc(c.phone)}</td>
+        <td><span class="badge">${esc(c.preferred_lang)}</span></td>
+        <td>${c.order_count}</td>
+        <td>${c.measurement_count}</td>
+        <td class="right">
+          <a class="btn btn-outline btn-sm" style="text-decoration:none;" href="${telLink(c.phone)}">Call</a>
+          <button class="btn btn-outline btn-sm" onclick="openMeasurementsModal(${c.id}, '${esc((c.customer_code||'') + ' · ' + c.name).replace(/'/g,"")}')">Body Sizes</button>
+          <button class="btn btn-primary btn-sm" onclick="openNewOrderModal(${c.id})">+ Order</button>
+        </td>
+      </tr>`).join("")}</tbody></table>
+  ` : `<div class="empty">No customers yet. Click <strong>+ Add Customer</strong> to begin.</div>`;
+}
+
+function openCustomerModal() {
+  openModal(`
+    <div class="modal-head"><h3>Add Customer</h3><button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button></div>
+    <div class="row-equal">
+      <div class="field"><label>Full Name *</label><input id="m_cname" /></div>
+      <div class="field"><label>Phone Number *</label><input id="m_cphone" placeholder="10-digit mobile" /></div>
+    </div>
+    <div class="row-equal">
+      <div class="field"><label>Preferred Call / WA Language</label>
+        <select id="m_clang"><option value="en-IN">English</option><option value="mr-IN">Marathi (मराठी)</option><option value="hi-IN">Hindi (हिन्दी)</option></select>
+      </div>
+      <div class="field"><label>Email (optional)</label><input id="m_cemail" /></div>
+    </div>
+    <div class="field"><label>Address / Area</label><input id="m_caddr" /></div>
+    <div class="field"><label>Preference / Style Notes</label><textarea id="m_cnotes" rows="2"></textarea></div>
+    <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
+  `);
+}
+async function saveCustomer() {
+  const name = document.getElementById("m_cname").value.trim();
+  const phone = document.getElementById("m_cphone").value.trim();
+  if (!name || !phone) return toast("Name and phone are required.");
+  const res = await api("/api/customers", {
+    method: "POST",
+    body: JSON.stringify({
+      name, phone,
+      preferred_lang: document.getElementById("m_clang").value,
+      email: document.getElementById("m_cemail").value,
+      address: document.getElementById("m_caddr").value,
+      notes: document.getElementById("m_cnotes").value,
+    })
+  });
+  closeModal();
+  toast(`Customer saved! Unique ID: ${res.customer.customer_code}`);
+  loadCustomers();
+}
+
+async function openMeasurementsModal(cid, cname) {
+  const d = await api(`/api/customers/${cid}/measurements`);
+  const gOpts = Object.keys(TEMPLATES).map(g => `<option>${esc(g)}</option>`).join("");
+  openModal(`
+    <div class="modal-head"><h3>Body Measurements — ${esc(cname)}</h3><button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button></div>
+    <div class="card" style="background:#faf9f6;margin-bottom:14px;">
+      <div class="row-equal">
+        <div class="field"><label>Garment Type</label><select id="meas_gtype" onchange="renderMeasFields()">${gOpts}</select></div>
+        <div class="field"><label>Unit</label><select id="meas_unit" onchange="convertMeasUnit(this)"><option value="in">Inches (in)</option><option value="cm">Centimeters (cm)</option></select></div>
+      </div>
+      <div id="measFieldsBox" class="meas-grid"></div>
+      <div class="field" style="margin-top:10px;"><label>Fit / Style Notes</label><input id="meas_notes" placeholder="e.g. Slim fit, cutaway collar, side zip" /></div>
+      <button class="btn btn-primary btn-sm" onclick="saveMeasurement(${cid})">Save Measurement</button>
+    </div>
+    <strong style="font-size:13.5px;">Saved Measurement History</strong>
+    <div style="margin-top:8px;">
+      ${d.measurements.length ? d.measurements.map(m => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>${esc(m.garment_type)} (${esc(m.unit)})</strong>
+            <span style="font-size:12px;color:var(--muted);">${esc(m.recorded_at)}</span>
+          </div>
+          <div style="font-size:12.5px;margin-top:6px;display:flex;flex-wrap:wrap;gap:8px;">
+            ${Object.entries(m.values).filter(([,v])=>v!=="").map(([k,v]) => `<span class="badge">${esc(k)}: ${esc(v)} ${esc(m.unit)}</span>`).join("")}
+          </div>
+          ${m.notes ? `<div style="font-size:12px;color:var(--muted);margin-top:5px;">Note: ${esc(m.notes)}</div>` : ""}
+        </div>`).join("") : `<div class="empty">No measurements recorded yet.</div>`}
+    </div>
+  `);
+  renderMeasFields();
+}
+function renderMeasFields() {
+  const g = document.getElementById("meas_gtype").value;
+  const fields = TEMPLATES[g] || TEMPLATES.Custom;
+  document.getElementById("measFieldsBox").innerHTML = fields.map(f => `
+    <div class="field" style="margin-bottom:0;"><label>${esc(f)}</label><input data-mkey="${esc(f)}" type="number" step="0.25" placeholder="0" /></div>
+  `).join("");
+}
+function convertMeasUnit(sel) {
+  const toCm = sel.value === "cm";
+  document.querySelectorAll("[data-mkey]").forEach(inp => {
+    if (!inp.value) return;
+    const n = parseFloat(inp.value);
+    inp.value = toCm ? (n * 2.54).toFixed(1) : (n / 2.54).toFixed(2);
+  });
+}
+async function saveMeasurement(cid) {
+  const values = {};
+  document.querySelectorAll("[data-mkey]").forEach(inp => { if (inp.value !== "") values[inp.dataset.mkey] = inp.value; });
+  await api("/api/measurements", {
+    method: "POST",
+    body: JSON.stringify({
+      customer_id: cid,
+      garment_type: document.getElementById("meas_gtype").value,
+      unit: document.getElementById("meas_unit").value,
+      values,
+      notes: document.getElementById("meas_notes").value
+    })
+  });
+  toast("Measurement saved!");
+  closeModal();
+  loadCustomers();
+}
+
+// ORDERS
+async function loadOrders() {
+  const q = document.getElementById("orderSearch").value;
+  const st = document.getElementById("orderStatusFilter").value;
+  const d = await api(`/api/orders?q=${encodeURIComponent(q)}&status=${encodeURIComponent(st)}`);
+  document.getElementById("ordersTable").innerHTML = d.orders.length ? `
+    <table><thead><tr><th>Order No</th><th>Customer</th><th>Pieces</th><th>Trial / Due</th><th>Status</th><th class="right">Total</th><th class="right">Balance</th><th class="right">Actions</th></tr></thead>
+    <tbody>${d.orders.map(o => `
+      <tr>
+        <td><strong>${esc(o.order_no)}</strong></td>
+        <td>${esc(o.customer_name)}<div style="font-size:12px;color:var(--muted);">${esc(o.customer_code || "")} · ${esc(o.customer_phone)}</div></td>
+        <td>${o.piece_count}</td>
+        <td>${esc(o.trial_date || "—")} / <strong>${esc(o.due_date || "—")}</strong></td>
+        <td><span class="badge ${o.status}">${esc(o.status)}</span></td>
+        <td class="right">${cur()}${o.total_amount.toFixed(0)}</td>
+        <td class="right">${cur()}${o.balance_due.toFixed(0)}</td>
+        <td class="right">
+          <a class="btn btn-outline btn-sm" style="text-decoration:none;" href="${telLink(o.customer_phone)}">Call</a>
+          <button class="btn btn-outline btn-sm" onclick="openOrderDetail(${o.id})">Details</button>
+          <button class="btn btn-outline btn-sm" onclick="viewInvoice(${o.id})">Invoice</button>
+        </td>
+      </tr>`).join("")}</tbody></table>
+  ` : `<div class="empty">No orders found.</div>`;
+}
+
+async function openNewOrderModal(preselectCid) {
+  const cd = await api("/api/customers");
+  if (!cd.customers.length) {
+    toast("Please add a customer first.");
+    return openCustomerModal();
+  }
+  const cOpts = cd.customers.map(c => `<option value="${c.id}" ${c.id===preselectCid?"selected":""}>${esc(c.customer_code || "")} · ${esc(c.name)} (${esc(c.phone)})</option>`).join("");
+  const gOpts = Object.keys(TEMPLATES).map(g => `<option>${esc(g)}</option>`).join("");
+  window._draftPieces = [{ garment_type: "Shirt", description: "", fabric_note: "", style_note: "", price: 600 }];
+  openModal(`
+    <div class="modal-head"><h3>Create New Order</h3><button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button></div>
+    <div class="row-equal">
+      <div class="field"><label>Customer</label><select id="o_cid">${cOpts}</select></div>
+      <div class="field"><label>Payment Mode (Advance)</label><select id="o_pmode"><option>Cash</option><option>UPI</option><option>Card</option></select></div>
+    </div>
+    <div class="row-equal">
+      <div class="field"><label>Trial Date</label><input id="o_trial" type="date" /></div>
+      <div class="field"><label>Delivery Due Date</label><input id="o_due" type="date" /></div>
+    </div>
+    <div class="field"><label>Overall Fabric / Order Details</label><input id="o_fabric" placeholder="e.g. 2.5m white linen, customer supplied buttons" /></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">
+      <strong style="font-size:13.5px;">Garment Pieces (Each gets its own barcode tag)</strong>
+      <button class="btn btn-outline btn-sm" onclick="addDraftPiece()">+ Add Piece</button>
+    </div>
+    <div id="draftPiecesBox"></div>
+    <div class="row-equal" style="margin-top:10px;">
+      <div class="field"><label>Discount (${cur()})</label><input id="o_disc" type="number" value="0" /></div>
+      <div class="field"><label>Advance Paid (${cur()})</label><input id="o_adv" type="number" value="0" /></div>
+    </div>
+    <div class="field"><label>Remarks / Notes</label><textarea id="o_notes" rows="2"></textarea></div>
+    <button class="btn btn-primary" onclick="submitNewOrder()">Save Order & Generate Barcodes</button>
+  `);
+  window._gOptsHtml = gOpts;
+  renderDraftPieces();
+}
+function addDraftPiece() {
+  window._draftPieces.push({ garment_type: "Trouser", description: "", fabric_note: "", style_note: "", price: 500 });
+  renderDraftPieces();
+}
+function renderDraftPieces() {
+  document.getElementById("draftPiecesBox").innerHTML = window._draftPieces.map((p, i) => `
+    <div style="border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;background:#faf9f6;">
+      <div style="display:grid;grid-template-columns:130px 1fr 110px auto;gap:8px;align-items:center;">
+        <select onchange="window._draftPieces[${i}].garment_type=this.value">
+          ${Object.keys(TEMPLATES).map(g => `<option ${g===p.garment_type?"selected":""}>${esc(g)}</option>`).join("")}
+        </select>
+        <input placeholder="Item / style note (e.g. Slim fit, French cuff)" value="${esc(p.description)}" oninput="window._draftPieces[${i}].description=this.value" />
+        <input type="number" placeholder="Price" value="${p.price}" oninput="window._draftPieces[${i}].price=parseFloat(this.value)||0" />
+        ${window._draftPieces.length>1 ? `<button class="btn btn-danger btn-sm" onclick="window._draftPieces.splice(${i},1);renderDraftPieces();">✕</button>` : ""}
+      </div>
+    </div>`).join("");
+}
+async function submitNewOrder() {
+  const res = await api("/api/orders", {
+    method: "POST",
+    body: JSON.stringify({
+      customer_id: parseInt(document.getElementById("o_cid").value, 10),
+      trial_date: document.getElementById("o_trial").value,
+      due_date: document.getElementById("o_due").value,
+      fabric_details: document.getElementById("o_fabric").value,
+      discount: parseFloat(document.getElementById("o_disc").value) || 0,
+      advance_paid: parseFloat(document.getElementById("o_adv").value) || 0,
+      payment_mode: document.getElementById("o_pmode").value,
+      notes: document.getElementById("o_notes").value,
+      pieces: window._draftPieces
+    })
+  });
+  closeModal();
+  toast(`Order ${res.order.order_no} created with ${res.order.pieces.length} barcode tag(s)!`);
+  openOrderDetail(res.order.id);
+}
+
+async function openOrderDetail(oid) {
+  const d = await api(`/api/orders/${oid}`);
+  const o = d.order;
+  openModal(`
+    <div class="modal-head">
+      <h3>${esc(o.order_no)} — ${esc(o.customer_name)} <span class="badge" style="font-family:monospace;">${esc(o.customer_code || "")}</span></h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <span class="badge ${o.status}">${esc(o.status)}</span>
+      <span class="badge">Due: ${esc(o.due_date || "TBD")}</span>
+      <span class="badge">Balance: ${cur()}${o.balance_due.toFixed(0)}</span>
+      <a class="btn btn-outline btn-sm" style="text-decoration:none;" href="${telLink(o.customer_phone)}">Call Customer</a>
+      <button class="btn btn-outline btn-sm" onclick="viewInvoice(${o.id})">Invoice / Print</button>
+      <button class="btn btn-outline btn-sm" onclick="quickNotify(${o.id}, 'whatsapp')">Queue WhatsApp</button>
+      <button class="btn btn-outline btn-sm" onclick="quickNotify(${o.id}, 'voice')">Queue Voice Call</button>
+      <button class="btn btn-outline btn-sm" onclick="openFeedbackModal(${o.id})">+ Feedback</button>
+    </div>
+    ${o.fabric_details ? `<div style="font-size:13px;margin-bottom:10px;"><strong>Fabric / Details:</strong> ${esc(o.fabric_details)}</div>` : ""}
+    <table>
+      <thead><tr><th>Barcode</th><th>Garment</th><th>Stage</th><th class="right">Price</th></tr></thead>
+      <tbody>${o.pieces.map(p => `
+        <tr>
+          <td style="font-family:monospace;font-weight:700;">${esc(p.barcode_id)}</td>
+          <td>${esc(p.garment_type)} <span style="color:var(--muted);font-size:12px;">${esc(p.description)}</span></td>
+          <td>
+            <select style="width:auto;padding:4px 8px;" onchange="updatePieceStage(${p.id}, this.value, ${o.id})">
+              ${STAGES.map(s => `<option ${s===p.stage?"selected":""}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td class="right">${cur()}${p.price.toFixed(0)}</td>
+        </tr>`).join("")}</tbody>
+    </table>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:end;flex-wrap:wrap;">
+      <div style="width:140px;"><label>Record Payment (${cur()})</label><input id="pay_amt" type="number" value="${o.balance_due || 0}" /></div>
+      <div style="width:120px;"><label>Mode</label><select id="pay_mode"><option>UPI</option><option>Cash</option><option>Card</option></select></div>
+      <button class="btn btn-primary btn-sm" onclick="recordPayment(${o.id})">Add Payment</button>
+    </div>
+  `);
+}
+async function updatePieceStage(pid, stage, oid) {
+  const res = await api("/api/pieces/stage", { method:"POST", body: JSON.stringify({ piece_id: pid, stage }) });
+  toast(res.queued_ready_alert ? "Marked Ready & auto-queued WhatsApp + Voice call!" : `Updated stage to ${stage}`);
+  openOrderDetail(oid);
+}
+async function recordPayment(oid) {
+  const amt = parseFloat(document.getElementById("pay_amt").value) || 0;
+  if (amt <= 0) return toast("Enter a valid amount.");
+  await api("/api/payments", { method:"POST", body: JSON.stringify({ order_id: oid, amount: amt, mode: document.getElementById("pay_mode").value }) });
+  toast("Payment recorded!");
+  openOrderDetail(oid);
+}
+async function quickNotify(oid, channel) {
+  const res = await api("/api/queue/enqueue", { method:"POST", body: JSON.stringify({ order_id: oid, channel, kind: "ready" }) });
+  toast(`${channel === 'voice' ? 'Voice call' : 'WhatsApp'} queued!`);
+  if (channel === "voice") speakPreview(res.message_text, "en-IN");
+}
+
+// BARCODES & TAGS
+async function loadPieces() {
+  const q = document.getElementById("pieceSearch").value;
+  const st = document.getElementById("pieceStageFilter").value;
+  const d = await api(`/api/pieces?q=${encodeURIComponent(q)}&stage=${encodeURIComponent(st)}`);
+  document.getElementById("labelGrid").innerHTML = d.pieces.length ? d.pieces.map(p => `
+    <div class="garment-tag">
+      <div class="t-shop">${esc(APP_SETTINGS.shop_name)}</div>
+      <div class="t-name">${esc(p.customer_name)}</div>
+      <div class="t-meta" style="font-family:monospace;font-weight:700;">${esc(p.customer_code || "")}</div>
+      <div class="t-meta">${esc(p.garment_type)} · Due: ${esc(p.due_date || "TBD")} · <span class="badge ${p.stage}">${esc(p.stage)}</span></div>
+      ${barcodeSVG(p.barcode_id)}
+      <div class="t-code">${esc(p.barcode_id)}</div>
+    </div>`).join("") : `<div class="empty">No garment tags yet. Create an order to auto-generate barcodes.</div>`;
+}
+async function handleScan() {
+  const code = document.getElementById("scanInput").value.trim();
+  if (!code) return;
+  const stage = document.getElementById("scanTargetStage").value;
+  try {
+    const res = await api("/api/pieces/stage", { method:"POST", body: JSON.stringify({ barcode_id: code, stage }) });
+    toast(res.queued_ready_alert ? `${code} → ${res.piece.stage} (Ready alert queued!)` : `${code} → ${res.piece.stage}`);
+    document.getElementById("scanInput").value = "";
+    loadPieces();
+  } catch (e) {
+    toast(e.message);
+  }
+}
+
+// INVOICES
+async function loadInvoicesList() {
+  const d = await api("/api/orders");
+  document.getElementById("invoiceOrderList").innerHTML = d.orders.length ? d.orders.map(o => `
+    <div style="padding:9px;border-bottom:1px solid #efebe2;cursor:pointer;display:flex;justify-content:space-between;" onclick="viewInvoice(${o.id})">
+      <div><strong>${esc(o.order_no)}</strong><div style="font-size:12px;color:var(--muted);">${esc(o.customer_name)}</div></div>
+      <div class="right"><div>${cur()}${o.total_amount.toFixed(0)}</div><div style="font-size:11px;color:${o.balance_due>0?'var(--danger)':'var(--ok)'};">Bal: ${cur()}${o.balance_due.toFixed(0)}</div></div>
+    </div>`).join("") : `<div class="empty">No invoices yet.</div>`;
+}
+async function viewInvoice(oid) {
+  switchTab("invoices");
+  const d = await api(`/api/orders/${oid}`);
+  const o = d.order;
+  document.getElementById("invoicePreview").innerHTML = `
+    <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;">
+      <button class="btn btn-primary btn-sm" onclick="window.print()">Print / Save PDF</button>
+    </div>
+    <div class="invoice-paper">
+      <div class="inv-top">
+        <div>
+          <h3 style="margin:0;">${esc(APP_SETTINGS.shop_name)}</h3>
+          <div style="font-size:12.5px;color:var(--muted);">${esc(APP_SETTINGS.shop_address)}</div>
+          <div style="font-size:12.5px;color:var(--muted);">Ph: ${esc(APP_SETTINGS.shop_phone)} ${APP_SETTINGS.gstin ? "· GSTIN: "+esc(APP_SETTINGS.gstin) : ""}</div>
+        </div>
+        <div class="right">
+          <div style="font-weight:800;font-size:18px;">INVOICE</div>
+          <div style="font-size:13px;"><strong>${esc(o.order_no)}</strong></div>
+          <div style="font-size:12px;color:var(--muted);">Date: ${esc(o.order_date)}</div>
+        </div>
+      </div>
+      <div style="font-size:13px;margin-bottom:12px;">
+        <strong>Billed To:</strong> ${esc(o.customer_name)} (${esc(o.customer_code || "")}) · ${esc(o.customer_phone)} · Due Date: ${esc(o.due_date || "TBD")}
+      </div>
+      <table>
+        <thead><tr><th>Tag ID</th><th>Garment</th><th>Notes</th><th class="right">Amount</th></tr></thead>
+        <tbody>${o.pieces.map(p => `
+          <tr>
+            <td style="font-family:monospace;">${esc(p.barcode_id)}</td>
+            <td>${esc(p.garment_type)}</td>
+            <td>${esc(p.description || "")}</td>
+            <td class="right">${cur()}${p.price.toFixed(2)}</td>
+          </tr>`).join("")}</tbody>
+      </table>
+      <div style="margin-top:12px;max-width:260px;margin-left:auto;font-size:13.5px;">
+        <div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Subtotal</span><span>${cur()}${o.subtotal.toFixed(2)}</span></div>
+        ${o.discount>0 ? `<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Discount</span><span>-${cur()}${o.discount.toFixed(2)}</span></div>` : ""}
+        ${o.gst_amount>0 ? `<div style="display:flex;justify-content:space-between;padding:3px 0;"><span>GST (${o.gst_rate}%)</span><span>${cur()}${o.gst_amount.toFixed(2)}</span></div>` : ""}
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-top:2px solid var(--text);font-weight:700;"><span>Total</span><span>${cur()}${o.total_amount.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;"><span>Paid</span><span>${cur()}${o.paid_total.toFixed(2)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:3px 0;font-weight:700;color:${o.balance_due>0?'var(--danger)':'var(--ok)'};"><span>Balance Due</span><span>${cur()}${o.balance_due.toFixed(2)}</span></div>
+      </div>
+    </div>
+  `;
+}
+
+// FEEDBACK
+async function loadFeedback() {
+  const d = await api("/api/feedback");
+  document.getElementById("feedbackList").innerHTML = d.feedback.length ? `
+    <table><thead><tr><th>Order</th><th>Customer</th><th>Rating</th><th>Fit</th><th>Comment</th><th>Date</th></tr></thead>
+    <tbody>${d.feedback.map(f => `
+      <tr>
+        <td><strong>${esc(f.order_no)}</strong></td>
+        <td>${esc(f.customer_name)}</td>
+        <td style="color:var(--accent);">${"★".repeat(f.rating)}${"☆".repeat(5-f.rating)}</td>
+        <td><span class="badge">${esc(f.fit_status)}</span></td>
+        <td>${esc(f.comment)}</td>
+        <td>${esc(f.created_at.slice(0,10))}</td>
+      </tr>`).join("")}</tbody></table>
+  ` : `<div class="empty">No feedback entries yet.</div>`;
+}
+async function openFeedbackModal(preOid) {
+  const od = await api("/api/orders");
+  if (!od.orders.length) return toast("Create an order first.");
+  const opts = od.orders.map(o => `<option value="${o.id}" ${o.id===preOid?"selected":""}>${esc(o.order_no)} — ${esc(o.customer_name)}</option>`).join("");
+  openModal(`
+    <div class="modal-head"><h3>Add Customer Feedback</h3><button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button></div>
+    <div class="field"><label>Order</label><select id="fb_oid">${opts}</select></div>
+    <div class="row-equal">
+      <div class="field"><label>Rating</label><select id="fb_rating"><option value="5">5 ★ Excellent</option><option value="4">4 ★ Good</option><option value="3">3 ★ Average</option><option value="2">2 ★ Needs Work</option><option value="1">1 ★ Poor</option></select></div>
+      <div class="field"><label>Fit Status</label><select id="fb_fit"><option>Exact Fit</option><option>Good Fit</option><option>Minor Alteration</option><option>Re-stitch Needed</option></select></div>
+    </div>
+    <div class="field"><label>Comment / Fitting Detail</label><textarea id="fb_comment" rows="3"></textarea></div>
+    <button class="btn btn-primary" onclick="saveFeedback()">Save Feedback</button>
+  `);
+}
+async function saveFeedback() {
+  await api("/api/feedback", {
+    method:"POST",
+    body: JSON.stringify({
+      order_id: parseInt(document.getElementById("fb_oid").value, 10),
+      rating: parseInt(document.getElementById("fb_rating").value, 10),
+      fit_status: document.getElementById("fb_fit").value,
+      comment: document.getElementById("fb_comment").value
+    })
+  });
+  closeModal();
+  toast("Feedback saved!");
+  loadFeedback();
+}
+
+// WHATSAPP & VOICE QUEUE
+async function loadQueue() {
+  const d = await api("/api/queue");
+  const pending = d.queue.filter(q => q.status === "pending").length;
+  document.getElementById("queuePill").textContent = pending;
+  document.getElementById("queueTable").innerHTML = d.queue.length ? `
+    <table><thead><tr><th>Channel</th><th>Recipient</th><th>Message / Script</th><th>Status</th><th class="right">Actions</th></tr></thead>
+    <tbody>${d.queue.map(q => `
+      <tr>
+        <td><span class="badge">${esc(q.channel)}</span><div style="font-size:11px;color:var(--muted);">${esc(q.language)}</div></td>
+        <td><strong>${esc(q.customer_name || "")}</strong><div style="font-size:12px;color:var(--muted);">${esc(q.recipient_phone)}</div></td>
+        <td style="max-width:340px;font-size:12.5px;">${esc(q.message_text)}${q.last_error ? `<div style="color:var(--danger);font-size:11px;margin-top:3px;">${esc(q.last_error)}</div>`:""}</td>
+        <td><span class="badge ${q.status}">${esc(q.status)}</span></td>
+        <td class="right" style="white-space:nowrap;">
+          <a class="btn btn-outline btn-sm" style="text-decoration:none;" href="${telLink(q.recipient_phone)}">Call</a>
+          ${q.channel==="whatsapp" ? `<a class="btn btn-outline btn-sm" target="_blank" style="text-decoration:none;" href="${waLink(q.recipient_phone, q.message_text)}">Open wa.me</a>` : `<button class="btn btn-outline btn-sm" onclick='speakPreview(${JSON.stringify(q.message_text)}, ${JSON.stringify(q.language)})'>▶ Voice Preview</button>`}
+          ${q.status==="pending" ? `<button class="btn btn-primary btn-sm" onclick="markQueue(${q.id},'sent')">Mark Sent</button>` : ""}
+        </td>
+      </tr>`).join("")}</tbody></table>
+  ` : `<div class="empty">Queue is empty. Notices auto-appear here when an order is marked Ready.</div>`;
+
+  document.getElementById("callLogsTable").innerHTML = d.call_logs.length ? `
+    <table><thead><tr><th>Phone</th><th>Language</th><th>Provider</th><th>Outcome</th><th>Date</th></tr></thead>
+    <tbody>${d.call_logs.map(l => `
+      <tr><td>${esc(l.phone)}</td><td>${esc(l.language)}</td><td>${esc(l.provider)}</td><td><span class="badge">${esc(l.outcome)}</span></td><td>${esc(l.created_at)}</td></tr>
+    `).join("")}</tbody></table>
+  ` : `<div class="empty">No voice call logs yet.</div>`;
+}
+async function openEnqueueModal() {
+  const od = await api("/api/orders");
+  const opts = od.orders.map(o => `<option value="${o.id}">${esc(o.order_no)} — ${esc(o.customer_name)}</option>`).join("");
+  openModal(`
+    <div class="modal-head"><h3>Compose WhatsApp / Voice Notice</h3><button class="btn btn-outline btn-sm" onclick="closeModal()">Close</button></div>
+    <div class="row-equal">
+      <div class="field"><label>Order</label><select id="q_oid">${opts}</select></div>
+      <div class="field"><label>Channel</label><select id="q_chan"><option value="whatsapp">WhatsApp</option><option value="voice">Human-Voice Call</option></select></div>
+    </div>
+    <div class="row-equal">
+      <div class="field"><label>Type</label><select id="q_kind"><option value="ready">Order Ready for Pickup</option><option value="trial">Trial Reminder</option></select></div>
+      <div class="field"><label>Language</label><select id="q_lang"><option value="en-IN">English</option><option value="mr-IN">Marathi (मराठी)</option><option value="hi-IN">Hindi (हिन्दी)</option></select></div>
+    </div>
+    <button class="btn btn-primary" onclick="submitEnqueue()">Add to Queue</button>
+  `);
+}
+async function submitEnqueue() {
+  await api("/api/queue/enqueue", {
+    method:"POST",
+    body: JSON.stringify({
+      order_id: parseInt(document.getElementById("q_oid").value, 10),
+      channel: document.getElementById("q_chan").value,
+      kind: document.getElementById("q_kind").value,
+      language: document.getElementById("q_lang").value
+    })
+  });
+  closeModal();
+  toast("Added to notification queue!");
+  loadQueue();
+}
+async function processQueue() {
+  const res = await api("/api/queue/process", { method:"POST" });
+  toast(`Processed: ${res.results.sent} sent, ${res.results.failed} pending/failed.`);
+  loadQueue();
+}
+async function markQueue(id, status) {
+  await api("/api/queue/mark", { method:"POST", body: JSON.stringify({ id, status }) });
+  loadQueue();
+}
+
+// SETTINGS & BACKUP
+async function loadSettings() {
+  const [st, bk] = await Promise.all([api("/api/settings"), api("/api/backups")]);
+  APP_SETTINGS = st.settings;
+  for (const [k, v] of Object.entries(APP_SETTINGS)) {
+    const el = document.getElementById("s_" + k);
+    if (el) el.value = v;
+  }
+  document.getElementById("backupsList").innerHTML = bk.backups.length ? `
+    <table><thead><tr><th>Backup File</th><th>Created</th><th class="right">Size</th></tr></thead>
+    <tbody>${bk.backups.map(b => `<tr><td style="font-family:monospace;">${esc(b.name)}</td><td>${esc(b.modified)}</td><td class="right">${(b.size_bytes/1024).toFixed(1)} KB</td></tr>`).join("")}</tbody></table>
+  ` : `<div class="empty">No backups yet. Click <strong>Create Backup Now</strong>.</div>`;
+}
+async function saveSettings() {
+  const keys = ["shop_id","sync_passkey","cloud_sync_url","cloud_api_key","shop_name","shop_phone","shop_address","shop_hours","gstin","gst_rate","gst_enabled","currency","default_language","offline_mode","auto_queue_on_ready","wa_enabled","wa_phone_number_id","wa_access_token","wa_verify_token","voice_enabled","voice_webhook_url","tts_provider","tts_voice"];
+  const body = {};
+  keys.forEach(k => { const el = document.getElementById("s_" + k); if (el) body[k] = el.value; });
+  const res = await api("/api/settings", { method:"POST", body: JSON.stringify(body) });
+  APP_SETTINGS = res.settings;
+  document.getElementById("sidebarShop").textContent = APP_SETTINGS.shop_name;
+  const offEl = document.getElementById("sidebarOfflineStatus");
+  if (offEl) offEl.innerHTML = APP_SETTINGS.offline_mode === "1" ? '<span class="dot-online"></span>100% Offline · Local DB' : '<span class="dot-online" style="background:#f0b429;"></span>Local DB + API Enabled';
+  toast("Settings saved locally!");
+}
+async function createBackup() {
+  const res = await api("/api/backup", { method:"POST" });
+  toast("Backup saved: " + res.backup_path);
+  loadSettings();
+}
+
+async function importWindowsJson(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const res = await api("/api/sync/import", { method: "POST", body: JSON.stringify(data) });
+    if (!res.ok) return toast(res.error || "Import failed");
+    toast("Shop synced successfully! ID: " + (res.shop_id || "OK"));
+    await init();
+    loadSettings();
+  } catch (e) {
+    toast(e.message || "Invalid JSON backup file");
+  } finally {
+    input.value = "";
+  }
+}
+init();
+</script>
+
+  <div id="trialLockScreen">
+    <div class="lock-card">
+      <div style="width:48px;height:48px;border-radius:12px;background:#c88a2b;color:#16222f;font-weight:800;font-size:20px;display:grid;place-items:center;margin:0 auto 12px;">TF</div>
+      <h2 style="margin:0 0 8px;font-size:20px;">Trial / AMC Expired</h2>
+      <p style="font-size:13.5px;color:#5d6a7a;margin:0 0 14px;">Your 3-day trial or 365-day AMC has ended. All shop data is safe. Enter your unique passkey to renew for 365 days.</p>
+      <div style="background:#f6f4ef;border:1px solid #e4dfd5;border-radius:9px;padding:10px;margin-bottom:12px;">
+        <div style="font-size:11px;color:#5d6a7a;font-weight:600;text-transform:uppercase;">PC Device ID (Send to Seller)</div>
+        <div id="lockDeviceId" style="font-family:monospace;font-size:16px;font-weight:800;color:#1f5f6b;margin:4px 0;">TF-0000-0000</div>
+        <button class="btn btn-outline btn-sm" onclick="copyWinDeviceId()">Copy Device ID</button>
+      </div>
+      <div class="field" style="text-align:left;">
+        <label>1. AMC Passkey (365 Days — 1 Device)</label>
+        <input id="unlockCodeInput" placeholder="KEY-XXXX-XXXX" style="text-align:center;font-family:monospace;font-weight:700;letter-spacing:1px;" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="tryWinUnlock(false)">Activate 365-Day AMC</button>
+      <div id="unlockError" style="color:#b9382c;font-size:12.5px;margin-top:8px;"></div>
+    </div>
+  </div>
+
+</body>
+</html>
